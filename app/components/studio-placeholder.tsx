@@ -43,8 +43,21 @@ export function StudioPlaceholder() {
           <div className="video-settings-heading"><span>{t("previewSettings")}</span><small>{t("savedLocally")}</small></div>
           <div className="settings-field"><span>{t("videoTitle")}</span><div className="placeholder-input" /></div>
           <div className="settings-field"><span>{t("aspect")}</span><div className="settings-options"><button disabled>16:9</button><button disabled>9:16</button><button disabled>1:1</button></div></div>
+          <div className="settings-field"><span>{t("camera")}</span><div className="settings-options"><button disabled>{t("follow")}</button><button disabled>{t("overview")}</button></div></div>
+          <div className="settings-field"><span>{t("resolution")}</span><div className="settings-options"><button disabled>720p</button><button disabled>1080p</button></div></div>
           <div className="settings-field"><span>{t("duration")}</span><div className="settings-options"><button disabled>10 с</button><button disabled>20 с</button><button disabled>30 с</button></div></div>
+          <div className="settings-field metric-settings"><span>{t("metrics")}</span>
+            <label><input type="checkbox" disabled /> <span>{t("distance")}</span></label>
+            <label><input type="checkbox" disabled /> <span>{t("activityTime")}</span></label>
+            <label><input type="checkbox" disabled /> <span>{t("avgSpeed")}</span></label>
+            <label><input type="checkbox" disabled /> <span>{t("gain")}</span></label>
+            <label><input type="checkbox" disabled /> <span>{t("loss")}</span></label>
+          </div>
         </aside>
+      </div>
+      <div className="export-panel placeholder-export" aria-label="Експорт відео недоступний">
+        <div className="export-copy"><strong>{t("localExport")}</strong><span>{t("mapMetrics")}</span></div>
+        <button className="export-button" type="button" disabled>{t("export")}</button>
       </div>
       <div className="metrics-grid">
         <PlaceholderMetric label="ПРОЙДЕНО" />

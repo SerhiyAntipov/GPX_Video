@@ -77,7 +77,7 @@ h1 span { color: var(--accent); }
 .segment-count { flex: 0 0 auto; padding: 5px 8px; border: 1px solid #353d43; border-radius: 99px; color: #9aa19e; font-size: 9px; }
 .preview-and-settings { display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 10px; align-items: start; }
 .preview-column { min-width: 0; }
-.route-map-frame { height: 270px; position: relative; overflow: hidden; border: 1px solid #293138; border-radius: 8px; background: #151a1b; }
+.route-map-frame { min-height: 270px; height: 270px; position: relative; overflow: hidden; border: 1px solid #293138; border-radius: 8px; background: #151a1b; }
 .route-aspect-16-9 { height: auto; aspect-ratio: 16 / 9; }
 .route-aspect-9-16 { width: min(100%, 250px); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; }
 .route-aspect-1-1 { width: min(100%, 410px); height: auto; aspect-ratio: 1; margin: 0 auto; }
@@ -188,7 +188,7 @@ h1 span { color: var(--accent); }
   .choose-button { grid-column: 1 / -1; width: 100%; margin-top: 3px; }
   .drop-hint { grid-row: 3; }
   .route-result { margin-top: 20px; padding-top: 17px; }
-  .route-map-frame { height: 230px; }
+  .route-map-frame { min-height: 230px; height: 230px; }
   .preview-and-settings { grid-template-columns: 1fr; }
   .route-aspect-16-9 { height: auto; }
   .route-aspect-9-16 { max-height: 410px; }
