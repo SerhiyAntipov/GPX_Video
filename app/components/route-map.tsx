@@ -206,6 +206,10 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, appTheme, onReady }: 
         attributionControl: { compact: true },
         canvasContextAttributes: { preserveDrawingBuffer: true },
         cooperativeGestures: true,
+        maxPitch: 0,
+        pitchWithRotate: false,
+        dragRotate: false,
+        touchPitch: false,
         locale: {
           "NavigationControl.ResetBearing": language === "uk" ? "Повернути карту на північ" : "Reset north",
           "NavigationControl.ZoomIn": language === "uk" ? "Збільшити масштаб" : "Zoom in",
@@ -268,7 +272,7 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, appTheme, onReady }: 
         const fallback = makeDarkStyleFallback(id);
         if (fallback) map?.addImage(id, fallback.image, { pixelRatio: fallback.pixelRatio });
       });
-      map.addControl(new maplibre.NavigationControl({ showCompass: true }), "top-right");
+      map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
 
       map.on("style.load", () => {
         if (!map) return;
