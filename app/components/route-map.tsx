@@ -13,7 +13,11 @@ import type { CameraMode, VideoAspectRatio } from "@/lib/video/settings";
 import type { AppTheme } from "./app-preferences";
 import { usePreferences } from "./app-preferences";
 
-export type RouteMapController = { setProgress: (progress: number) => void; getCanvas: () => HTMLCanvasElement | null };
+export type RouteMapController = {
+  setProgress: (progress: number) => void;
+  prepareForRecording: () => void;
+  getCanvas: () => HTMLCanvasElement | null;
+};
 type RouteMapProps = {
   timeline: RouteTimeline;
   aspectRatio: VideoAspectRatio;
@@ -278,7 +282,19 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, appTheme, onReady }: 
         if (!map) return;
         addRouteLayers(map, timeline, progressRef.current, activeThemeRef.current);
         applyProgress(progressRef.current);
-        onReady({ setProgress: applyProgress, getCanvas: () => map?.getCanvas() ?? null });
+        const prepareForRecording = () => {
+          if (!map) return;
+          applyProgress(0);
+          if (cameraModeRef.current !== "follow") return;
+          const firstPosition = getRoutePosition(timeline, 0);
+          if (!firstPosition) return;
+          if (cameraFrameRef.current !== null) cancelAnimationFrame(cameraFrameRef.current);
+          cameraFrameRef.current = null;
+          cameraTargetRef.current = null;
+          lastCameraCoordinateRef.current = [firstPosition.coordinate.longitude, firstPosition.coordinate.latitude];
+          map.jumpTo({ center: lastCameraCoordinateRef.current });
+        };
+        onReady({ setProgress: applyProgress, prepareForRecording, getCanvas: () => map?.getCanvas() ?? null });
         setIsLoading(false);
         map?.once("idle", () => {
           const attribution = map?.getContainer().querySelector(".maplibregl-ctrl-attrib");

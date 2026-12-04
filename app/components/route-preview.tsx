@@ -156,6 +156,9 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
     exportAbortRef.current = abortController;
     playerRef.current?.pause();
     setIsPlaying(false);
+    mapControllerRef.current?.prepareForRecording();
+    currentProgressRef.current = 0;
+    setProgress(0);
     setExportStatus({ kind: "recording", progress: 0 });
     try {
       const totalExportDurationSeconds = settings.durationSeconds + VIDEO_END_HOLD_SECONDS;
