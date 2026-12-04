@@ -212,7 +212,7 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, appTheme, onReady }: 
         cooperativeGestures: true,
         maxPitch: 0,
         pitchWithRotate: false,
-        dragRotate: false,
+        dragRotate: true,
         touchPitch: false,
         locale: {
           "NavigationControl.ResetBearing": language === "uk" ? "Повернути карту на північ" : "Reset north",
@@ -276,7 +276,7 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, appTheme, onReady }: 
         const fallback = makeDarkStyleFallback(id);
         if (fallback) map?.addImage(id, fallback.image, { pixelRatio: fallback.pixelRatio });
       });
-      map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+      map.addControl(new maplibre.NavigationControl({ showCompass: true }), "top-right");
 
       map.on("style.load", () => {
         if (!map) return;
