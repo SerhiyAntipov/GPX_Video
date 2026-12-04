@@ -6,20 +6,26 @@ import {
   getFullRouteGeoJSON,
   getProgressRouteGeoJSON,
   getRoutePointGeoJSON,
+  getRoutePosition,
   type RouteTimeline,
 } from "@/lib/animation/route-timeline";
-import type { VideoAspectRatio } from "@/lib/video/settings";
+import type { CameraMode, VideoAspectRatio } from "@/lib/video/settings";
 
-export type RouteMapController = { setProgress: (progress: number) => void };
+export type RouteMapController = { setProgress: (progress: number) => void; getCanvas: () => HTMLCanvasElement | null };
 type RouteMapProps = {
   timeline: RouteTimeline;
   aspectRatio: VideoAspectRatio;
+  cameraMode: CameraMode;
   onReady: (controller: RouteMapController | null) => void;
 };
 type MapTheme = "dark" | "light";
 
+// Percentage of each half of the viewport reserved as the follow dead zone.
+// Increase this value to make the camera wait longer before moving.
+const CAMERA_DEAD_ZONE_PERCENT = 10;
+
 const styles: Record<MapTheme, string> = {
-  dark: "https://tiles.openfreemap.org/styles/dark",
+  dark: "https://tiles.openfreemap.org/styles/fiord",
   light: "https://tiles.openfreemap.org/styles/positron",
 };
 
@@ -77,9 +83,9 @@ function addRouteLayers(map: MapLibreMap, timeline: RouteTimeline, progress: num
     type: "line",
     source: "activity-route-base",
     paint: {
-      "line-color": theme === "light" ? "#174b45" : "#c8d7ce",
+      "line-color": theme === "light" ? "#174b45" : "#e1e8f7",
       "line-width": 3.5,
-      "line-opacity": theme === "light" ? 0.9 : 0.78,
+      "line-opacity": theme === "light" ? 0.9 : 0.88,
     },
     layout: { "line-cap": "round", "line-join": "round" },
   });
@@ -142,15 +148,39 @@ function addRouteLayers(map: MapLibreMap, timeline: RouteTimeline, progress: num
   });
 }
 
-function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
+function RouteMapView({ timeline, aspectRatio, cameraMode, onReady }: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const initialThemeRef = useRef<MapTheme>("dark");
   const activeThemeRef = useRef<MapTheme>("dark");
   const progressRef = useRef(0);
+  const cameraModeRef = useRef<CameraMode>(cameraMode);
+  const lastCameraCoordinateRef = useRef<[number, number] | null>(null);
+  const cameraTargetRef = useRef<[number, number] | null>(null);
+  const cameraFrameRef = useRef<number | null>(null);
+  const mapReadyRef = useRef(false);
   const [theme, setTheme] = useState<MapTheme>("dark");
   const [isLoading, setIsLoading] = useState(false);
   const [mapError, setMapError] = useState("");
+
+  useEffect(() => {
+    cameraModeRef.current = cameraMode;
+    lastCameraCoordinateRef.current = null;
+    cameraTargetRef.current = null;
+    if (cameraMode === "overview" && mapRef.current) {
+      const routePoints = timeline.segments.flatMap((segment) => segment.points);
+      if (routePoints.length > 0) {
+        mapRef.current.fitBounds([
+          [Math.min(...routePoints.map((point) => point.longitude)), Math.min(...routePoints.map((point) => point.latitude))],
+          [Math.max(...routePoints.map((point) => point.longitude)), Math.max(...routePoints.map((point) => point.latitude))],
+        ], { padding: { top: 55, right: 55, bottom: 45, left: 55 }, maxZoom: 15, duration: 500 });
+      }
+    }
+  }, [cameraMode, timeline]);
+
+  useEffect(() => () => {
+    if (cameraFrameRef.current !== null) cancelAnimationFrame(cameraFrameRef.current);
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -169,11 +199,14 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
         style: styles[initialThemeRef.current],
         center: [0, 0],
         zoom: 2,
+        attributionControl: { compact: true },
+        canvasContextAttributes: { preserveDrawingBuffer: true },
         cooperativeGestures: true,
         locale: {
           "NavigationControl.ResetBearing": "Повернути карту на північ",
           "NavigationControl.ZoomIn": "Збільшити масштаб",
           "NavigationControl.ZoomOut": "Зменшити масштаб",
+          "AttributionControl.ToggleAttribution": "Показати або сховати атрибуцію карти",
         },
       });
       mapRef.current = map;
@@ -184,6 +217,47 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
         const positionSource = map?.getSource("activity-current-position") as GeoJSONSource | undefined;
         routeSource?.setData(getProgressRouteGeoJSON(timeline, normalizedProgress));
         positionSource?.setData(getRoutePointGeoJSON(timeline, normalizedProgress));
+        const position = getRoutePosition(timeline, normalizedProgress);
+        if (cameraModeRef.current === "follow" && mapReadyRef.current && position && map) {
+          const target: [number, number] = [position.coordinate.longitude, position.coordinate.latitude];
+          const previous = lastCameraCoordinateRef.current;
+          const markerPoint = map.project(target);
+          const centerPoint = map.project(map.getCenter());
+          // Keep the marker close to the center from the beginning. A small
+          // dead zone still filters tiny GPS fluctuations without delaying follow.
+          const deadZoneX = map.getCanvas().width * (CAMERA_DEAD_ZONE_PERCENT / 100);
+          const deadZoneY = map.getCanvas().height * (CAMERA_DEAD_ZONE_PERCENT / 100);
+          const offsetX = markerPoint.x - centerPoint.x;
+          const offsetY = markerPoint.y - centerPoint.y;
+          const outsideX = Math.max(0, Math.abs(offsetX) - deadZoneX) * Math.sign(offsetX);
+          const outsideY = Math.max(0, Math.abs(offsetY) - deadZoneY) * Math.sign(offsetY);
+          if (!previous || Math.hypot(target[0] - previous[0], target[1] - previous[1]) > 0.00001) {
+            lastCameraCoordinateRef.current = target;
+          }
+          if (outsideX !== 0 || outsideY !== 0) {
+            const desiredCenter = map.unproject([centerPoint.x + outsideX, centerPoint.y + outsideY]);
+            cameraTargetRef.current = [desiredCenter.lng, desiredCenter.lat];
+          }
+          if (cameraFrameRef.current === null) {
+            const animateCamera = () => {
+              cameraFrameRef.current = null;
+              if (!map || cameraModeRef.current !== "follow" || !cameraTargetRef.current) return;
+              const center = map.getCenter();
+              const targetCenter = cameraTargetRef.current;
+              const nextCenter: [number, number] = [
+                center.lng + (targetCenter[0] - center.lng) * 0.12,
+                center.lat + (targetCenter[1] - center.lat) * 0.12,
+              ];
+              map.jumpTo({ center: nextCenter });
+              if (Math.hypot(targetCenter[0] - nextCenter[0], targetCenter[1] - nextCenter[1]) > 0.00001) {
+                cameraFrameRef.current = requestAnimationFrame(animateCamera);
+              } else {
+                cameraTargetRef.current = null;
+              }
+            };
+            cameraFrameRef.current = requestAnimationFrame(animateCamera);
+          }
+        }
       };
       map.setMissingStyleImageResolver((id) => {
         if (map?.hasImage(id)) return;
@@ -196,12 +270,21 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
         if (!map) return;
         addRouteLayers(map, timeline, progressRef.current, activeThemeRef.current);
         applyProgress(progressRef.current);
-        onReady({ setProgress: applyProgress });
+        onReady({ setProgress: applyProgress, getCanvas: () => map?.getCanvas() ?? null });
         setIsLoading(false);
+        map?.once("idle", () => {
+          const attribution = map?.getContainer().querySelector(".maplibregl-ctrl-attrib");
+          attribution?.removeAttribute("open");
+          attribution?.classList.remove("maplibregl-compact-show");
+        });
       });
 
       map.on("load", () => {
         if (!map) return;
+        if (cameraFrameRef.current !== null) cancelAnimationFrame(cameraFrameRef.current);
+        cameraFrameRef.current = null;
+        cameraTargetRef.current = null;
+        lastCameraCoordinateRef.current = null;
         applyProgress(progressRef.current);
         const routePoints = timeline.segments.flatMap((segment) => segment.points);
         let minLongitude = Number.POSITIVE_INFINITY;
@@ -218,6 +301,14 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
           [minLongitude, minLatitude],
           [maxLongitude, maxLatitude],
         ], { padding: { top: 55, right: 55, bottom: 45, left: 55 }, maxZoom: 15, duration: 0 });
+        mapReadyRef.current = true;
+        const firstPoint = routePoints[0];
+        if (cameraModeRef.current === "follow" && firstPoint) {
+          const firstCenter: [number, number] = [firstPoint.longitude, firstPoint.latitude];
+          map.jumpTo({ center: firstCenter });
+          cameraTargetRef.current = null;
+        }
+        applyProgress(progressRef.current);
         setIsLoading(false);
       });
 
@@ -237,6 +328,10 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
 
     return () => {
       disposed = true;
+      mapReadyRef.current = false;
+      cameraTargetRef.current = null;
+      if (cameraFrameRef.current !== null) cancelAnimationFrame(cameraFrameRef.current);
+      cameraFrameRef.current = null;
       map?.remove();
       mapRef.current = null;
       onReady(null);
@@ -262,7 +357,7 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
   }
 
   return (
-    <div className={`route-map-frame route-aspect-${aspectRatio.replace(":", "-")}`}>
+      <div className={`route-map-frame route-aspect-${aspectRatio.replace(":", "-")}`}>
       <div className="route-map-canvas" ref={containerRef} aria-label="Карта з маршрутом" />
       {isLoading && <div className="map-status">Завантажую карту…</div>}
       {mapError && <div className="map-status map-error">{mapError}</div>}

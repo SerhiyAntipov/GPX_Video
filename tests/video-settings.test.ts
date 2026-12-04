@@ -20,6 +20,7 @@ describe("video settings", () => {
       title: "Вечірня пробіжка",
       aspectRatio: "9:16",
       durationSeconds: 30,
+      cameraMode: "follow",
       visibleMetrics: { distance: false, duration: true, speed: true, elevationGain: true, elevationLoss: true },
     });
   });

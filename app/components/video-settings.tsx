@@ -1,7 +1,7 @@
 "use client";
 
 import type { ActivityMetrics } from "@/lib/gpx/types";
-import { METRIC_KEYS, VIDEO_ASPECT_RATIOS, VIDEO_DURATIONS, type MetricKey, type VideoSettings } from "@/lib/video/settings";
+import { CAMERA_MODES, METRIC_KEYS, VIDEO_ASPECT_RATIOS, VIDEO_DURATIONS, type CameraMode, type MetricKey, type VideoSettings } from "@/lib/video/settings";
 
 const metricLabels: Record<MetricKey, string> = {
   distance: "Дистанція",
@@ -9,6 +9,11 @@ const metricLabels: Record<MetricKey, string> = {
   speed: "Середня швидкість",
   elevationGain: "Набір висоти",
   elevationLoss: "Спуск",
+};
+
+const cameraLabels: Record<CameraMode, string> = {
+  follow: "Слідувати",
+  overview: "Огляд",
 };
 
 function isMetricAvailable(key: MetricKey, metrics: ActivityMetrics) {
@@ -44,6 +49,14 @@ export function VideoSettingsPanel({ settings, metrics, onChange }: VideoSetting
         <div className="settings-options" role="radiogroup" aria-label="Формат кадру">
           {VIDEO_ASPECT_RATIOS.map((ratio) => (
             <button key={ratio} type="button" role="radio" aria-checked={settings.aspectRatio === ratio} onClick={() => update({ aspectRatio: ratio })}>{ratio}</button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="settings-field">
+        <legend>КАМЕРА</legend>
+        <div className="settings-options camera-options" role="radiogroup" aria-label="Режим камери">
+          {CAMERA_MODES.map((mode) => (
+            <button key={mode} type="button" role="radio" aria-checked={settings.cameraMode === mode} onClick={() => update({ cameraMode: mode })}>{cameraLabels[mode]}</button>
           ))}
         </div>
       </fieldset>

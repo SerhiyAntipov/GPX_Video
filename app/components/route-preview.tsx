@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { createRouteTimeline, getRoutePosition } from "@/lib/animation/route-timeline";
 import { RoutePlayerClock } from "@/lib/animation/route-player-clock";
 import type { ActivityMetrics, TrackData } from "@/lib/gpx/types";
-import { DEFAULT_VIDEO_SETTINGS, normalizeVideoSettings, type VideoSettings } from "@/lib/video/settings";
+import { DEFAULT_VIDEO_SETTINGS, normalizeVideoSettings, VIDEO_END_HOLD_SECONDS, type VideoSettings } from "@/lib/video/settings";
+import { recordBrowserVideo } from "@/lib/video/browser-recorder";
 import { RouteMap, type RouteMapController } from "./route-map";
 import { VideoSettingsPanel } from "./video-settings";
 import { ElevationProfile } from "./elevation-profile";
@@ -63,9 +64,13 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
   const mapControllerRef = useRef<RouteMapController | null>(null);
   const currentProgressRef = useRef(0);
   const lastUiUpdateRef = useRef(0);
+  const lastExportUiUpdateRef = useRef(0);
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isMapReady, setIsMapReady] = useState(false);
   const [settings, setSettings] = useState<VideoSettings>(readStoredSettings);
+  const [exportStatus, setExportStatus] = useState<{ kind: "idle" | "recording" | "done" | "error"; progress: number; message?: string }>({ kind: "idle", progress: 0 });
+  const exportAbortRef = useRef<AbortController | null>(null);
 
   function changeSettings(nextSettings: VideoSettings) {
     if (nextSettings.durationSeconds !== settings.durationSeconds) {
@@ -92,6 +97,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
 
   const handleMapReady = useCallback((controller: RouteMapController | null) => {
     mapControllerRef.current = controller;
+    setIsMapReady(Boolean(controller));
     controller?.setProgress(currentProgressRef.current);
   }, []);
 
@@ -141,6 +147,62 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
     lastUiUpdateRef.current = performance.now();
   }
 
+  async function exportVideo() {
+    const source = mapControllerRef.current?.getCanvas();
+    if (!source || exportAbortRef.current) return;
+    const abortController = new AbortController();
+    exportAbortRef.current = abortController;
+    playerRef.current?.pause();
+    setIsPlaying(false);
+    setExportStatus({ kind: "recording", progress: 0 });
+    try {
+      const totalExportDurationSeconds = settings.durationSeconds + VIDEO_END_HOLD_SECONDS;
+      const { blob, format } = await recordBrowserVideo({
+        source,
+        durationSeconds: totalExportDurationSeconds,
+        aspectRatio: settings.aspectRatio,
+        title: settings.title.trim() || track.name || track.sourceFileName,
+        signal: abortController.signal,
+        onFrame: (frameProgress) => {
+          const routeProgress = Math.min(1, (frameProgress * totalExportDurationSeconds) / settings.durationSeconds);
+          updateProgress(routeProgress);
+          const position = getRoutePosition(timeline, routeProgress);
+          return {
+            distanceLabel: formatDistance(position?.distanceMeters ?? 0),
+            elapsedLabel: formatDuration(Math.min(settings.durationSeconds, frameProgress * totalExportDurationSeconds)),
+          };
+        },
+        onProgress: (nextProgress) => {
+          const now = performance.now();
+          if (now - lastExportUiUpdateRef.current >= 100 || nextProgress === 1) {
+            lastExportUiUpdateRef.current = now;
+            setExportStatus({ kind: "recording", progress: nextProgress });
+          }
+        },
+      });
+      const extension = format === "video/mp4" ? "mp4" : "webm";
+      const fileName = (settings.title.trim() || track.name || "gpx-video")
+        .normalize("NFKD")
+        .replace(/[^\w-]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "gpx-video";
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${fileName}.${extension}`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setExportStatus({ kind: "done", progress: 1, message: `Відео завантажено у форматі ${extension.toUpperCase()}.` });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setExportStatus({ kind: "idle", progress: 0, message: "Експорт скасовано." });
+      } else {
+        setExportStatus({ kind: "error", progress: 0, message: error instanceof Error ? error.message : "Не вдалося створити відео." });
+      }
+    } finally {
+      exportAbortRef.current = null;
+    }
+  }
+
   return (
     <section className="route-result" aria-label="Імпортований маршрут">
       <div className="route-result-heading">
@@ -152,7 +214,22 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
       </div>
       <div className="preview-and-settings">
         <div className="preview-column">
-          <RouteMap timeline={timeline} aspectRatio={settings.aspectRatio} onReady={handleMapReady} />
+          <RouteMap timeline={timeline} aspectRatio={settings.aspectRatio} cameraMode={settings.cameraMode} onReady={handleMapReady} />
+          <div className="export-panel" aria-label="Експорт відео">
+            <div className="export-copy">
+              <strong>Локальний експорт · 30 кадрів/с · +{VIDEO_END_HOLD_SECONDS} с фіналу</strong>
+              <span>{exportStatus.kind === "recording" ? `Запис відео · ${Math.round(exportStatus.progress * 100)}%` : "Карта, маршрут і синхронізовані показники"}</span>
+            </div>
+            {exportStatus.kind === "recording" ? (
+              <button className="export-button export-cancel" type="button" onClick={() => exportAbortRef.current?.abort()}>Скасувати</button>
+            ) : (
+              <button className="export-button" type="button" onClick={() => void exportVideo()} disabled={!isMapReady}>
+                {exportStatus.kind === "done" ? "Створити ще раз" : "Експортувати відео"}
+              </button>
+            )}
+            {exportStatus.kind === "recording" && <progress className="export-progress" max="100" value={Math.round(exportStatus.progress * 100)} aria-label="Хід експорту" />}
+            {exportStatus.message && <p className={`export-message ${exportStatus.kind === "error" ? "is-error" : ""}`} role="status">{exportStatus.message}</p>}
+          </div>
       <div className="playback-panel" aria-label="Керування анімацією маршруту">
         <button className="playback-main-button" type="button" onClick={togglePlayback} aria-label={isPlaying ? "Пауза" : "Відтворити маршрут"} title={isPlaying ? "Пауза" : "Відтворити маршрут"}>
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
