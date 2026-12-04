@@ -83,9 +83,10 @@ h1 span { color: var(--accent); }
 .route-aspect-1-1 { width: min(100%, 410px); height: auto; aspect-ratio: 1; margin: 0 auto; }
 .route-map-canvas { position: absolute; inset: 0; }
 .route-map-badge { position: absolute; z-index: 2; top: 11px; left: 12px; padding: 6px 8px; border: 1px solid #ffffff20; border-radius: 5px; background: #0b0d10c9; color: #f3f0ea; font-size: 8px; font-weight: 700; letter-spacing: 1px; pointer-events: none; }
-.map-theme-toggle { position: absolute; z-index: 4; top: 39px; left: 12px; display: flex; gap: 2px; padding: 3px; border: 1px solid #ffffff2a; border-radius: 6px; background: #0b0d10d9; box-shadow: 0 2px 8px #0005; }
-.map-theme-toggle button { padding: 5px 8px; border: 0; border-radius: 4px; background: transparent; color: #bfc5c1; font-size: 9px; cursor: pointer; }
-.map-theme-toggle button[aria-pressed="true"] { background: #f2eee7; color: #171a18; font-weight: 700; }
+.map-theme-toggle { position: absolute; z-index: 4; top: 39px; left: 12px; display: flex; gap: 3px; padding: 3px; border: 1px solid #ffffff55; border-radius: 7px; background: #10151de8; box-shadow: 0 2px 8px #0007; }
+.map-theme-toggle button { min-width: 48px; padding: 5px 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #f1f4f5; font-size: 9px; font-weight: 600; cursor: pointer; transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.map-theme-toggle button:hover { background: #ffffff2e; border-color: #ffffff75; }
+.map-theme-toggle button[aria-pressed="true"] { border-color: #ffc0aa; background: #ff7547; color: #1d130f; font-weight: 800; box-shadow: 0 1px 3px #0008; }
 .map-theme-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .maplibregl-ctrl-group { overflow: hidden; border: 1px solid #ffffff30 !important; border-radius: 6px !important; background: #151920dd !important; box-shadow: none !important; }
 .maplibregl-ctrl-group button { filter: invert(.85); }
