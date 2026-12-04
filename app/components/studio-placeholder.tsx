@@ -38,6 +38,10 @@ export function StudioPlaceholder() {
               <div className="placeholder-timeline" />
             </div>
           </div>
+          <div className="export-panel placeholder-export" aria-label="Експорт відео недоступний">
+            <div className="export-copy"><strong>{t("localExport")}</strong><span>{t("mapMetrics")}</span></div>
+            <button className="export-button" type="button" disabled>{t("export")}</button>
+          </div>
         </div>
         <aside className="video-settings placeholder-settings" aria-label="Налаштування перегляду недоступні">
           <div className="video-settings-heading"><span>{t("previewSettings")}</span><small>{t("savedLocally")}</small></div>
@@ -54,10 +58,6 @@ export function StudioPlaceholder() {
             <label><input type="checkbox" disabled /> <span>{t("loss")}</span></label>
           </div>
         </aside>
-      </div>
-      <div className="export-panel placeholder-export" aria-label="Експорт відео недоступний">
-        <div className="export-copy"><strong>{t("localExport")}</strong><span>{t("mapMetrics")}</span></div>
-        <button className="export-button" type="button" disabled>{t("export")}</button>
       </div>
       <div className="metrics-grid">
         <PlaceholderMetric label="ПРОЙДЕНО" />
