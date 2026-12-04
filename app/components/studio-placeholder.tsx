@@ -22,7 +22,7 @@ export function StudioPlaceholder() {
       </div>
       <div className="preview-and-settings">
         <div className="preview-column">
-          <div className="route-map-frame placeholder-map">
+          <div className="route-map-frame route-aspect-1-1 placeholder-map">
             <div className="placeholder-map-content">
               <span aria-hidden="true">⌖</span>
               <strong>{t("map2d")}</strong>
