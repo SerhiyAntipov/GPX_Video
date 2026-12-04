@@ -5,6 +5,7 @@ import { calculateMetrics } from "@/lib/gpx/metrics";
 import { GpxParseError, parseGpx } from "@/lib/gpx/parse";
 import type { ParsedActivity } from "@/lib/gpx/types";
 import { RoutePreview } from "./route-preview";
+import { StudioPlaceholder } from "./studio-placeholder";
 
 function UploadGlyph() {
   return (
@@ -140,7 +141,7 @@ export function GpxUpload() {
         <div className="drop-hint">Перетягніть файл у цю область</div>
       </div>
       <p className={`upload-error${error ? " is-visible" : ""}`} role="alert">{error}</p>
-      {activity && <RoutePreview track={activity.track} metrics={activity.metrics} />}
+      {activity ? <RoutePreview track={activity.track} metrics={activity.metrics} /> : <StudioPlaceholder />}
       {file && activity && (
         <button className="reset-project-button" type="button" onClick={clearFile}>Завантажити інший маршрут</button>
       )}

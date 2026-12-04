@@ -148,13 +148,12 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
   const initialThemeRef = useRef<MapTheme>("dark");
   const activeThemeRef = useRef<MapTheme>("dark");
   const progressRef = useRef(0);
-  const [showMap, setShowMap] = useState(false);
   const [theme, setTheme] = useState<MapTheme>("dark");
   const [isLoading, setIsLoading] = useState(false);
   const [mapError, setMapError] = useState("");
 
   useEffect(() => {
-    if (!showMap || !containerRef.current || mapRef.current) return;
+    if (!containerRef.current || mapRef.current) return;
 
     let disposed = false;
     let map: MapLibreMap | undefined;
@@ -242,15 +241,15 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
       mapRef.current = null;
       onReady(null);
     };
-  }, [showMap, timeline, onReady]);
+  }, [timeline, onReady]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!showMap || !map) return;
+    if (!map) return;
     setMapError("");
     setIsLoading(true);
     map.setStyle(styles[theme], { diff: false });
-  }, [showMap, theme]);
+  }, [theme]);
 
   useEffect(() => {
     mapRef.current?.resize();
@@ -264,21 +263,10 @@ function RouteMapView({ timeline, aspectRatio, onReady }: RouteMapProps) {
 
   return (
     <div className={`route-map-frame route-aspect-${aspectRatio.replace(":", "-")}`}>
-      {showMap ? (
-        <>
-          <div className="route-map-canvas" ref={containerRef} aria-label="Карта з маршрутом" />
-          {isLoading && <div className="map-status">Завантажую карту…</div>}
-          {mapError && <div className="map-status map-error">{mapError}</div>}
-          <div className="route-map-badge">МАРШРУТ · 2D</div>
-        </>
-      ) : (
-        <div className="map-consent-panel">
-          <div className="map-consent-icon" aria-hidden="true">⌖</div>
-          <strong>Переглянути маршрут на карті</strong>
-          <p>Карта OpenFreeMap завантажить тайли для ділянки маршруту. Провайдер отримає запити з приблизною областю перегляду; GPX-файл і повний маршрут йому не надсилаються.</p>
-          <button type="button" className="map-consent-button" onClick={() => setShowMap(true)}>Показати карту</button>
-        </div>
-      )}
+      <div className="route-map-canvas" ref={containerRef} aria-label="Карта з маршрутом" />
+      {isLoading && <div className="map-status">Завантажую карту…</div>}
+      {mapError && <div className="map-status map-error">{mapError}</div>}
+      <div className="route-map-badge">МАРШРУТ · 2D</div>
       <div className="map-theme-toggle" role="group" aria-label="Тема карти">
         <button type="button" aria-pressed={theme === "dark"} onClick={() => selectTheme("dark")}>Темна</button>
         <button type="button" aria-pressed={theme === "light"} onClick={() => selectTheme("light")}>Світла</button>

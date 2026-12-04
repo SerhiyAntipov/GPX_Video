@@ -9,7 +9,7 @@
 - **Video export:** The provider permits commercial use and specifies attribution for video. Any future renderer must preserve that attribution in exported video and must be checked against the provider's current terms before release.
 - **Caching and offline use:** This project does not implement tile downloads or an offline cache. OpenFreeMap's current offline-use policy limits each user-started download to 3,000 tiles and 50 MB, with no more than four parallel requests. Do not add bulk downloads without reviewing the current terms.
 - **Rate limits and cost:** The public service currently advertises no request or view limits and no charge; it is donation-funded and has no SLA.
-- **Privacy:** The map is not initialized until the user clicks **Показати карту**. Tile requests reveal the approximate area being viewed to the provider. The GPX file and route GeoJSON remain in the browser and are not sent to the tile service.
+- **Privacy:** After the user imports a GPX file, the map initializes automatically. Tile requests reveal the approximate area being viewed to the provider. The GPX file and route GeoJSON remain in the browser and are not sent to the tile service.
 - **Style sprites:** The current OpenFreeMap Dark style references `circle-11` and `wood-pattern` images that are absent from its sprite sheet. The app supplies small local fallback images for those two style assets; they are generated in the browser and make no additional network requests.
 
 ## Satellite imagery

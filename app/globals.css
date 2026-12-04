@@ -56,6 +56,17 @@ h1 span { color: var(--accent); }
 .upload-error { display: none; margin: 9px 0 0; color: #ff9274; text-align: center; font-size: 11px; }
 .upload-error.is-visible { display: block; }
 .route-result { margin-top: 24px; padding-top: 21px; border-top: 1px solid rgba(255,255,255,.07); }
+.studio-placeholder { opacity: .72; }
+.placeholder-map { background: radial-gradient(ellipse at 50% 44%, #26332e, #14191b 70%); }
+.placeholder-map-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+.placeholder-map-content > span { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 9px; border: 1px solid #6d867666; border-radius: 50%; color: #b6cfba; font-size: 24px; }
+.placeholder-map-content strong { color: #e8ebe6; font-size: 12px; }
+.placeholder-map-content p { max-width: 310px; margin: 6px 0 0; color: #949d9b; font-size: 10px; line-height: 1.5; }
+.placeholder-controls button, .placeholder-settings button { cursor: not-allowed; filter: grayscale(1); opacity: .55; }
+.placeholder-timeline, .placeholder-input { height: 5px; border-radius: 99px; background: #384049; }
+.placeholder-input { height: 31px; border: 1px solid #39414a; background: #1b2027; }
+.placeholder-elevation-line { height: 70px; border-bottom: 1px solid #3b434a; }
+.placeholder-metric strong { color: #8b939c; }
 .route-result-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
 .result-eyebrow { color: #8f988f; font-size: 8px; font-weight: 700; letter-spacing: 1.35px; }
 .route-result-heading h3 { margin: 5px 0 0; max-width: 440px; overflow: hidden; color: #f1efea; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
