@@ -10,6 +10,7 @@ import {
   type RouteTimeline,
 } from "@/lib/animation/route-timeline";
 import type { CameraMode, VideoAspectRatio } from "@/lib/video/settings";
+import type { AppTheme } from "./app-preferences";
 import { usePreferences } from "./app-preferences";
 
 export type RouteMapController = { setProgress: (progress: number) => void; getCanvas: () => HTMLCanvasElement | null };
@@ -17,6 +18,7 @@ type RouteMapProps = {
   timeline: RouteTimeline;
   aspectRatio: VideoAspectRatio;
   cameraMode: CameraMode;
+  appTheme: AppTheme;
   onReady: (controller: RouteMapController | null) => void;
 };
 type MapTheme = "dark" | "light";
@@ -149,19 +151,19 @@ function addRouteLayers(map: MapLibreMap, timeline: RouteTimeline, progress: num
   });
 }
 
-function RouteMapView({ timeline, aspectRatio, cameraMode, onReady }: RouteMapProps) {
+function RouteMapView({ timeline, aspectRatio, cameraMode, appTheme, onReady }: RouteMapProps) {
   const { t, language } = usePreferences();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const initialThemeRef = useRef<MapTheme>("dark");
-  const activeThemeRef = useRef<MapTheme>("dark");
+  const initialThemeRef = useRef<MapTheme>(appTheme);
+  const activeThemeRef = useRef<MapTheme>(appTheme);
   const progressRef = useRef(0);
   const cameraModeRef = useRef<CameraMode>(cameraMode);
   const lastCameraCoordinateRef = useRef<[number, number] | null>(null);
   const cameraTargetRef = useRef<[number, number] | null>(null);
   const cameraFrameRef = useRef<number | null>(null);
   const mapReadyRef = useRef(false);
-  const [theme, setTheme] = useState<MapTheme>("dark");
+  const [theme, setTheme] = useState<MapTheme>(appTheme);
   const [isLoading, setIsLoading] = useState(false);
   const [mapError, setMapError] = useState("");
 

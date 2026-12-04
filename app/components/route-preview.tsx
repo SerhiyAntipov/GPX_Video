@@ -60,7 +60,7 @@ function readStoredSettings(): VideoSettings {
 }
 
 export function RoutePreview({ track, metrics }: { track: TrackData; metrics: ActivityMetrics }) {
-  const { t, language } = usePreferences();
+  const { t, language, theme } = usePreferences();
   const timeline = useMemo(() => createRouteTimeline(track), [track]);
   const playerRef = useRef<RoutePlayerClock | null>(null);
   const mapControllerRef = useRef<RouteMapController | null>(null);
@@ -217,7 +217,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
       </div>
       <div className="preview-and-settings">
         <div className="preview-column">
-          <RouteMap timeline={timeline} aspectRatio={settings.aspectRatio} cameraMode={settings.cameraMode} onReady={handleMapReady} />
+            <RouteMap key={theme} timeline={timeline} aspectRatio={settings.aspectRatio} cameraMode={settings.cameraMode} appTheme={theme} onReady={handleMapReady} />
           <div className="export-panel" aria-label="Експорт відео">
             <div className="export-copy">
               <strong>{t("localExport")} · {settings.resolution} · 30 {language === "uk" ? "кадрів/с" : "fps"} · +{VIDEO_END_HOLD_SECONDS} {language === "uk" ? "с фіналу" : "s final hold"}</strong>
