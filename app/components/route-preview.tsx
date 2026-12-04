@@ -118,9 +118,10 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
   }, []);
 
   const currentPosition = getRoutePosition(timeline, progress);
+  const isExporting = exportStatus.kind === "recording";
   function togglePlayback() {
     const player = playerRef.current;
-    if (!player) return;
+    if (!player || isExporting) return;
     if (isPlaying) {
       player.pause();
       setIsPlaying(false);
@@ -131,6 +132,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
   }
 
   function restartPlayback() {
+    if (isExporting) return;
     playerRef.current?.restart();
     setIsPlaying(false);
     setProgress(0);
@@ -141,6 +143,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
   }
 
   function seekToProgress(nextProgress: number) {
+    if (isExporting) return;
     const normalizedProgress = Math.max(0, Math.min(1, nextProgress));
     playerRef.current?.seek(normalizedProgress);
     currentProgressRef.current = normalizedProgress;
@@ -237,10 +240,10 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
             {exportStatus.message && <p className={`export-message ${exportStatus.kind === "error" ? "is-error" : ""}`} role="status">{exportStatus.message}</p>}
           </div>
       <div className="playback-panel" aria-label="Керування анімацією маршруту">
-        <button className="playback-main-button" type="button" onClick={togglePlayback} aria-label={isPlaying ? "Пауза" : "Відтворити маршрут"} title={isPlaying ? "Пауза" : "Відтворити маршрут"}>
+        <button className="playback-main-button" type="button" onClick={togglePlayback} disabled={isExporting} aria-label={isPlaying ? "Пауза" : "Відтворити маршрут"} title={isExporting ? t("recording") : (isPlaying ? "Пауза" : "Відтворити маршрут")}>
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
         </button>
-        <button className="playback-restart-button" type="button" onClick={restartPlayback} aria-label="На початок" title="На початок">
+        <button className="playback-restart-button" type="button" onClick={restartPlayback} disabled={isExporting} aria-label="На початок" title="На початок">
           <RestartIcon />
         </button>
         <div className="timeline-control">
@@ -255,6 +258,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
             step="1"
             value={Math.round(progress * 1000)}
             onChange={(event) => seekPlayback(event.currentTarget.value)}
+            disabled={isExporting}
             aria-label="Перемотати маршрут"
             style={{ "--timeline-progress": `${progress * 100}%` } as CSSProperties}
           />
