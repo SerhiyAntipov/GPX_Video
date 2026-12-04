@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { calculateMetrics } from "@/lib/gpx/metrics";
 import { GpxParseError, parseGpx } from "@/lib/gpx/parse";
 import type { ParsedActivity } from "@/lib/gpx/types";
@@ -23,12 +23,21 @@ function formatFileSize(bytes: number) {
 
 export function GpxUpload() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const routeResultRef = useRef<HTMLDivElement>(null);
   const parseRequest = useRef(0);
   const [file, setFile] = useState<File | null>(null);
   const [activity, setActivity] = useState<ParsedActivity | null>(null);
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [isParsing, setIsParsing] = useState(false);
+
+  useEffect(() => {
+    if (!activity) return;
+    const animationFrame = window.requestAnimationFrame(() => {
+      routeResultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(animationFrame);
+  }, [activity]);
 
   async function acceptFile(candidate?: File) {
     setError("");
@@ -141,7 +150,11 @@ export function GpxUpload() {
         <div className="drop-hint">Перетягніть файл у цю область</div>
       </div>
       <p className={`upload-error${error ? " is-visible" : ""}`} role="alert">{error}</p>
-      {activity ? <RoutePreview track={activity.track} metrics={activity.metrics} /> : <StudioPlaceholder />}
+      {activity ? (
+        <div ref={routeResultRef} className="route-result-anchor">
+          <RoutePreview track={activity.track} metrics={activity.metrics} />
+        </div>
+      ) : <StudioPlaceholder />}
       {file && activity && (
         <button className="reset-project-button" type="button" onClick={clearFile}>Завантажити інший маршрут</button>
       )}
