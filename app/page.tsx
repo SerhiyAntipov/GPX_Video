@@ -23,7 +23,6 @@ export default function Home() {
           <span>gpx<span className="brand-light">video</span></span>
         </a>
         <div className="topbar-right">
-          <span className="local-badge"><span className="status-dot" /> {t("beta")}</span>
           <div className="preference-switches" aria-label="Налаштування застосунку">
             <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={t("theme")}>{theme === "dark" ? "☾" : "☀"}</button>
             <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage(language === "uk" ? "en" : "uk")} title={t("language")}>{language.toUpperCase()}</button>
