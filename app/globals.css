@@ -215,6 +215,9 @@ h1 span { color: var(--accent); }
 :root[data-theme="light"] .settings-field input:not([type]), :root[data-theme="light"] .settings-field input[type="text"] { border-color: #c1cbd2; color: #182126; background: #fff; }
 :root[data-theme="light"] .route-result, :root[data-theme="light"] .footer { border-color: #cbd2d8; }
 :root[data-theme="light"] .route-result-heading h3, :root[data-theme="light"] .metric-card strong, :root[data-theme="light"] .upload-copy strong { color: #182126; }
+:root[data-theme="light"] .export-copy strong, :root[data-theme="light"] .timeline-meta span:last-child, :root[data-theme="light"] .metric-card strong { color: #182126; }
+:root[data-theme="light"] .export-copy span, :root[data-theme="light"] .timeline-meta, :root[data-theme="light"] .metric-label, :root[data-theme="light"] .metric-card small { color: #52616a; }
+:root[data-theme="light"] .export-panel { background: linear-gradient(110deg, #fff4ef, #ffffff); }
 :root[data-theme="light"] .segment-count { border-color: #c1cbd2; color: #64707a; }
 :root[data-theme="light"] .placeholder-map { background: linear-gradient(145deg, #e8eef0, #d8e1e4); border-color: #cbd5da; }
 :root[data-theme="light"] .placeholder-map-content > span { border-color: #9eafb7; color: #52636b; }
