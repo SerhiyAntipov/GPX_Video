@@ -25,6 +25,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .local-badge { display: flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 99px; color: #a4abb4; font-size: 11px; }
 .status-dot { height: 6px; width: 6px; border-radius: 50%; background: #8bcc8a; box-shadow: 0 0 8px #8bcc8a55; }
 .help-button { width: 28px; height: 28px; border: 1px solid #343b45; border-radius: 50%; background: transparent; color: #9ba2ab; font-size: 13px; cursor: pointer; }
+.preference-switches { display: flex; gap: 4px; }
+.preference-switches button { min-width: 29px; height: 28px; padding: 0 7px; border: 1px solid #343b45; border-radius: 6px; color: #aeb5bd; background: #171b21; font-size: 11px; cursor: pointer; }
+.preference-switches button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: rgba(255,117,71,.12); }
 .welcome { width: min(100%, 690px); margin: 76px auto 0; position: relative; z-index: 1; text-align: center; }
 .eyebrow { color: #9b8e87; font-size: 10px; font-weight: 700; letter-spacing: 2.1px; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .eyebrow-line { width: 20px; height: 1px; background: var(--accent); }
@@ -200,3 +203,24 @@ h1 span { color: var(--accent); }
   .workflow-number { width: 18px; height: 18px; }
   .local-badge { font-size: 10px; padding: 6px 8px; }
 }
+
+:root[data-theme="light"] { color-scheme: light; --bg: #eef1f3; --panel: #ffffff; --border: #cbd2d8; --muted: #64707a; --text: #182126; --accent: #e85f31; }
+:root[data-theme="light"] body { color: var(--text); background: radial-gradient(ellipse at 50% 20%, #ffffff 0, var(--bg) 58%); }
+:root[data-theme="light"] .topbar { border-bottom-color: #cbd2d8; }
+:root[data-theme="light"] .brand-light, :root[data-theme="light"] .intro, :root[data-theme="light"] .workspace-label, :root[data-theme="light"] .step-count, :root[data-theme="light"] .upload-copy span, :root[data-theme="light"] .drop-hint, :root[data-theme="light"] .footer { color: #64707a; }
+:root[data-theme="light"] .workspace-card, :root[data-theme="light"] .video-settings, :root[data-theme="light"] .playback-panel, :root[data-theme="light"] .export-panel, :root[data-theme="light"] .metric-card, :root[data-theme="light"] .elevation-profile { border-color: #cbd2d8; background: rgba(255,255,255,.82); box-shadow: 0 12px 30px #65717a18; }
+:root[data-theme="light"] .upload-zone { border-color: #aeb8bf; background: #f8fafb; }
+:root[data-theme="light"] .upload-icon, :root[data-theme="light"] .settings-options button, :root[data-theme="light"] .playback-restart-button, :root[data-theme="light"] .preference-switches button { border-color: #c1cbd2; color: #34414a; background: #f1f4f6; }
+:root[data-theme="light"] .settings-field input:not([type]), :root[data-theme="light"] .settings-field input[type="text"] { border-color: #c1cbd2; color: #182126; background: #fff; }
+:root[data-theme="light"] .route-result, :root[data-theme="light"] .footer { border-color: #cbd2d8; }
+:root[data-theme="light"] .route-result-heading h3, :root[data-theme="light"] .metric-card strong, :root[data-theme="light"] .upload-copy strong { color: #182126; }
+:root[data-theme="light"] .segment-count { border-color: #c1cbd2; color: #64707a; }
+:root[data-theme="light"] .placeholder-map { background: linear-gradient(145deg, #e8eef0, #d8e1e4); border-color: #cbd5da; }
+:root[data-theme="light"] .placeholder-map-content > span { border-color: #9eafb7; color: #52636b; }
+:root[data-theme="light"] .placeholder-map-content strong { color: #26343b; }
+:root[data-theme="light"] .placeholder-map-content p, :root[data-theme="light"] .video-settings-heading small, :root[data-theme="light"] .metric-note { color: #65747c; }
+:root[data-theme="light"] .placeholder-timeline, :root[data-theme="light"] .placeholder-input { background: #d7e0e4; border-color: #bdc9ce; }
+:root[data-theme="light"] .placeholder-metric strong { color: #6a7880; }
+:root[data-theme="light"] .elevation-profile-heading, :root[data-theme="light"] .elevation-scale, :root[data-theme="light"] .elevation-profile-heading span { color: #586970; }
+:root[data-theme="light"] .settings-field > span, :root[data-theme="light"] .settings-field legend, :root[data-theme="light"] .video-settings-heading span { color: #596970; }
+:root[data-theme="light"] .workflow-item, :root[data-theme="light"] .workflow-connector { color: #68777e; }

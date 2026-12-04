@@ -1,20 +1,8 @@
 "use client";
 
 import type { ActivityMetrics } from "@/lib/gpx/types";
-import { CAMERA_MODES, METRIC_KEYS, VIDEO_ASPECT_RATIOS, VIDEO_DURATIONS, VIDEO_RESOLUTIONS, type CameraMode, type MetricKey, type VideoResolution, type VideoSettings } from "@/lib/video/settings";
-
-const metricLabels: Record<MetricKey, string> = {
-  distance: "Дистанція",
-  duration: "Час активності",
-  speed: "Середня швидкість",
-  elevationGain: "Набір висоти",
-  elevationLoss: "Спуск",
-};
-
-const cameraLabels: Record<CameraMode, string> = {
-  follow: "Слідувати",
-  overview: "Огляд",
-};
+import { usePreferences } from "./app-preferences";
+import { CAMERA_MODES, METRIC_KEYS, VIDEO_ASPECT_RATIOS, VIDEO_DURATIONS, VIDEO_RESOLUTIONS, type MetricKey, type VideoResolution, type VideoSettings } from "@/lib/video/settings";
 
 const resolutionLabels: Record<VideoResolution, string> = {
   "720p": "720p",
@@ -35,6 +23,7 @@ type VideoSettingsProps = {
 };
 
 export function VideoSettingsPanel({ settings, metrics, onChange }: VideoSettingsProps) {
+  const { t } = usePreferences();
   function update(patch: Partial<VideoSettings>) {
     onChange({ ...settings, ...patch });
   }
@@ -42,15 +31,15 @@ export function VideoSettingsPanel({ settings, metrics, onChange }: VideoSetting
   return (
     <aside className="video-settings" aria-label="Налаштування перегляду">
       <div className="video-settings-heading">
-        <span>НАЛАШТУВАННЯ ПЕРЕГЛЯДУ</span>
-        <small>Зберігаються лише у вашому браузері</small>
+        <span>{t("previewSettings")}</span>
+        <small>{t("savedLocally")}</small>
       </div>
       <label className="settings-field">
-        <span>НАЗВА ВІДЕО</span>
-        <input value={settings.title} maxLength={80} onChange={(event) => update({ title: event.currentTarget.value })} placeholder="Назва активності" />
+        <span>{t("videoTitle")}</span>
+        <input value={settings.title} maxLength={80} onChange={(event) => update({ title: event.currentTarget.value })} placeholder={t("titlePlaceholder")} />
       </label>
       <fieldset className="settings-field">
-        <legend>ФОРМАТ КАДРУ</legend>
+        <legend>{t("aspect")}</legend>
         <div className="settings-options" role="radiogroup" aria-label="Формат кадру">
           {VIDEO_ASPECT_RATIOS.map((ratio) => (
             <button key={ratio} type="button" role="radio" aria-checked={settings.aspectRatio === ratio} onClick={() => update({ aspectRatio: ratio })}>{ratio}</button>
@@ -58,15 +47,15 @@ export function VideoSettingsPanel({ settings, metrics, onChange }: VideoSetting
         </div>
       </fieldset>
       <fieldset className="settings-field">
-        <legend>КАМЕРА</legend>
+        <legend>{t("camera")}</legend>
         <div className="settings-options camera-options" role="radiogroup" aria-label="Режим камери">
           {CAMERA_MODES.map((mode) => (
-            <button key={mode} type="button" role="radio" aria-checked={settings.cameraMode === mode} onClick={() => update({ cameraMode: mode })}>{cameraLabels[mode]}</button>
+            <button key={mode} type="button" role="radio" aria-checked={settings.cameraMode === mode} onClick={() => update({ cameraMode: mode })}>{mode === "follow" ? t("follow") : t("overview")}</button>
           ))}
         </div>
       </fieldset>
       <fieldset className="settings-field">
-        <legend>РОЗДІЛЬНА ЗДАТНІСТЬ</legend>
+        <legend>{t("resolution")}</legend>
         <div className="settings-options" role="radiogroup" aria-label="Роздільна здатність відео">
           {VIDEO_RESOLUTIONS.map((resolution) => (
             <button key={resolution} type="button" role="radio" aria-checked={settings.resolution === resolution} onClick={() => update({ resolution })}>{resolutionLabels[resolution]}</button>
@@ -74,7 +63,7 @@ export function VideoSettingsPanel({ settings, metrics, onChange }: VideoSetting
         </div>
       </fieldset>
       <fieldset className="settings-field">
-        <legend>ТРИВАЛІСТЬ ПЕРЕГЛЯДУ</legend>
+        <legend>{t("duration")}</legend>
         <div className="settings-options" role="radiogroup" aria-label="Тривалість перегляду">
           {VIDEO_DURATIONS.map((seconds) => (
             <button key={seconds} type="button" role="radio" aria-checked={settings.durationSeconds === seconds} onClick={() => update({ durationSeconds: seconds })}>{seconds} с</button>
@@ -82,7 +71,7 @@ export function VideoSettingsPanel({ settings, metrics, onChange }: VideoSetting
         </div>
       </fieldset>
       <fieldset className="settings-field metric-settings">
-        <legend>КАРТКИ МЕТРИК</legend>
+        <legend>{t("metrics")}</legend>
         {METRIC_KEYS.map((key) => {
           const available = isMetricAvailable(key, metrics);
           return (
@@ -93,8 +82,8 @@ export function VideoSettingsPanel({ settings, metrics, onChange }: VideoSetting
                 disabled={!available}
                 onChange={(event) => update({ visibleMetrics: { ...settings.visibleMetrics, [key]: event.currentTarget.checked } })}
               />
-              <span>{metricLabels[key]}</span>
-              {!available && <small>немає в GPX</small>}
+              <span>{t(key === "distance" ? "distance" : key === "duration" ? "activityTime" : key === "speed" ? "avgSpeed" : key === "elevationGain" ? "gain" : "loss")}</span>
+              {!available && <small>{t("unavailable")}</small>}
             </label>
           );
         })}

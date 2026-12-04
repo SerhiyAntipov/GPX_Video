@@ -1,6 +1,7 @@
 "use client";
 
 import type { ActivityMetrics } from "@/lib/gpx/types";
+import { usePreferences } from "./app-preferences";
 
 type ElevationProfileProps = {
   profile: NonNullable<ActivityMetrics["elevationProfile"]>;
@@ -10,6 +11,7 @@ type ElevationProfileProps = {
 };
 
 export function ElevationProfile({ profile, totalDistanceMeters, progress, onSeek }: ElevationProfileProps) {
+  const { t } = usePreferences();
   const points = profile.flatMap((segment) => segment.points);
   if (points.length < 2 || totalDistanceMeters <= 0) return null;
 
@@ -29,9 +31,9 @@ export function ElevationProfile({ profile, totalDistanceMeters, progress, onSee
   };
 
   return (
-    <section className="elevation-profile" aria-label="Профіль висоти">
+    <section className="elevation-profile" aria-label={t("elevation")}>
       <div className="elevation-profile-heading">
-        <span>ПРОФІЛЬ ВИСОТИ</span>
+        <span>{t("elevation")}</span>
         <span>{Math.round(minElevation)}–{Math.round(maxElevation)} м</span>
       </div>
       <div

@@ -9,6 +9,7 @@ import { recordBrowserVideo } from "@/lib/video/browser-recorder";
 import { RouteMap, type RouteMapController } from "./route-map";
 import { VideoSettingsPanel } from "./video-settings";
 import { ElevationProfile } from "./elevation-profile";
+import { usePreferences } from "./app-preferences";
 
 function formatDistance(meters: number) {
   if (meters < 1000) return `${Math.round(meters)} м`;
@@ -59,6 +60,7 @@ function readStoredSettings(): VideoSettings {
 }
 
 export function RoutePreview({ track, metrics }: { track: TrackData; metrics: ActivityMetrics }) {
+  const { t, language } = usePreferences();
   const timeline = useMemo(() => createRouteTimeline(track), [track]);
   const playerRef = useRef<RoutePlayerClock | null>(null);
   const mapControllerRef = useRef<RouteMapController | null>(null);
@@ -192,7 +194,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
       link.download = `${fileName}.${extension}`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      setExportStatus({ kind: "done", progress: 1, message: `Відео завантажено у форматі ${extension.toUpperCase()}.` });
+      setExportStatus({ kind: "done", progress: 1, message: `${t("downloaded")} ${extension.toUpperCase()}.` });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
         setExportStatus({ kind: "idle", progress: 0, message: "Експорт скасовано." });
@@ -205,27 +207,27 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
   }
 
   return (
-    <section className="route-result" aria-label="Імпортований маршрут">
+    <section className="route-result" aria-label={t("importRoute")}>
       <div className="route-result-heading">
         <div>
-          <span className="result-eyebrow">GPX · ФАЙЛ ОБРОБЛЕНО ЛОКАЛЬНО</span>
+          <span className="result-eyebrow">GPX · {language === "uk" ? "ФАЙЛ ОБРОБЛЕНО ЛОКАЛЬНО" : "FILE PROCESSED LOCALLY"}</span>
           <h3>{settings.title.trim() || track.name || track.sourceFileName}</h3>
         </div>
-        <span className="segment-count">{track.segments.length} {track.segments.length === 1 ? "сегмент" : "сегменти"}</span>
+        <span className="segment-count">{track.segments.length} {track.segments.length === 1 ? t("segments") : t("segmentsPlural")}</span>
       </div>
       <div className="preview-and-settings">
         <div className="preview-column">
           <RouteMap timeline={timeline} aspectRatio={settings.aspectRatio} cameraMode={settings.cameraMode} onReady={handleMapReady} />
           <div className="export-panel" aria-label="Експорт відео">
             <div className="export-copy">
-              <strong>Локальний експорт · {settings.resolution} · 30 кадрів/с · +{VIDEO_END_HOLD_SECONDS} с фіналу</strong>
-              <span>{exportStatus.kind === "recording" ? `Запис відео · ${Math.round(exportStatus.progress * 100)}%` : "Карта, маршрут і синхронізовані показники"}</span>
+              <strong>{t("localExport")} · {settings.resolution} · 30 {language === "uk" ? "кадрів/с" : "fps"} · +{VIDEO_END_HOLD_SECONDS} {language === "uk" ? "с фіналу" : "s final hold"}</strong>
+              <span>{exportStatus.kind === "recording" ? `${t("recording")} · ${Math.round(exportStatus.progress * 100)}%` : t("mapMetrics")}</span>
             </div>
             {exportStatus.kind === "recording" ? (
-              <button className="export-button export-cancel" type="button" onClick={() => exportAbortRef.current?.abort()}>Скасувати</button>
+              <button className="export-button export-cancel" type="button" onClick={() => exportAbortRef.current?.abort()}>{t("cancel")}</button>
             ) : (
               <button className="export-button" type="button" onClick={() => void exportVideo()} disabled={!isMapReady}>
-                {exportStatus.kind === "done" ? "Створити ще раз" : "Експортувати відео"}
+                {exportStatus.kind === "done" ? t("exportAgain") : t("export")}
               </button>
             )}
             {exportStatus.kind === "recording" && <progress className="export-progress" max="100" value={Math.round(exportStatus.progress * 100)} aria-label="Хід експорту" />}
@@ -259,11 +261,11 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
         <VideoSettingsPanel settings={settings} metrics={metrics} onChange={changeSettings} />
       </div>
       <div className="metrics-grid">
-        {settings.visibleMetrics.distance && <MetricCard label="ПРОЙДЕНО" value={formatDistance(currentPosition?.distanceMeters ?? 0)} unit={`з ${formatDistance(metrics.totalDistanceMeters)}`} />}
-        {settings.visibleMetrics.duration && metrics.durationSeconds !== undefined && <MetricCard label="ЧАС АКТИВНОСТІ" value={formatDuration(currentPosition?.elapsedSeconds)} unit={`/ ${formatDuration(metrics.durationSeconds)}`} />}
-        {settings.visibleMetrics.speed && metrics.averageSpeedMps !== undefined && <MetricCard label="СЕР. ШВИДКІСТЬ" value={(metrics.averageSpeedMps * 3.6).toFixed(1)} unit="км/год" />}
-        {settings.visibleMetrics.elevationGain && metrics.elevationGainMeters !== undefined && <MetricCard label="НАБІР ВИСОТИ" value={`${Math.round(metrics.elevationGainMeters)}`} unit="м" />}
-        {settings.visibleMetrics.elevationLoss && metrics.elevationLossMeters !== undefined && <MetricCard label="СПУСК" value={`${Math.round(metrics.elevationLossMeters)}`} unit="м" />}
+        {settings.visibleMetrics.distance && <MetricCard label={t("distance")} value={formatDistance(currentPosition?.distanceMeters ?? 0)} unit={`${language === "uk" ? "з" : "of"} ${formatDistance(metrics.totalDistanceMeters)}`} />}
+        {settings.visibleMetrics.duration && metrics.durationSeconds !== undefined && <MetricCard label={t("activityTime")} value={formatDuration(currentPosition?.elapsedSeconds)} unit={`/ ${formatDuration(metrics.durationSeconds)}`} />}
+        {settings.visibleMetrics.speed && metrics.averageSpeedMps !== undefined && <MetricCard label={t("avgSpeed")} value={(metrics.averageSpeedMps * 3.6).toFixed(1)} unit="км/год" />}
+        {settings.visibleMetrics.elevationGain && metrics.elevationGainMeters !== undefined && <MetricCard label={t("gain")} value={`${Math.round(metrics.elevationGainMeters)}`} unit="м" />}
+        {settings.visibleMetrics.elevationLoss && metrics.elevationLossMeters !== undefined && <MetricCard label={t("loss")} value={`${Math.round(metrics.elevationLossMeters)}`} unit="м" />}
       </div>
       {metrics.elevationProfile && (
         <ElevationProfile
@@ -274,9 +276,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
         />
       )}
       <p className="metric-note">
-        {timeline.durationSeconds === undefined
-          ? "Час активності недоступний: у GPX немає повних послідовних часових міток."
-          : "Час і дистанція змінюються разом із маршрутом."} Сегменти не з’єднуються; під час переходу між ними маркер перестрибує до наступного сегмента. Набір висоти рахується без згладжування.
+        {timeline.durationSeconds === undefined ? t("unavailableTime") : t("routeSync")} {language === "uk" ? "Сегменти не з’єднуються; під час переходу між ними маркер перестрибує до наступного сегмента. Набір висоти рахується без згладжування." : "Segments stay separate; the marker jumps to the next segment between them. Elevation gain is calculated without smoothing."}
       </p>
     </section>
   );

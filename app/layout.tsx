@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
+import { LocaleProvider } from "./components/app-preferences";
 
 export const metadata: Metadata = {
   title: "GPX Video — Your activity. Your movie.",
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="uk">
-      <body>{children}</body>
+    <html lang="uk" suppressHydrationWarning>
+      <body><LocaleProvider>{children}</LocaleProvider></body>
     </html>
   );
 }

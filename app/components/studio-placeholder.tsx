@@ -1,3 +1,5 @@
+import { usePreferences } from "./app-preferences";
+
 function PlaceholderMetric({ label }: { label: string }) {
   return (
     <div className="metric-card placeholder-metric">
@@ -8,12 +10,13 @@ function PlaceholderMetric({ label }: { label: string }) {
 }
 
 export function StudioPlaceholder() {
+  const { t } = usePreferences();
   return (
     <section className="route-result studio-placeholder" aria-label="Попередній вигляд студії">
       <div className="route-result-heading">
         <div>
-          <span className="result-eyebrow">ПЕРЕГЛЯД ПРОЄКТУ</span>
-          <h3>Ваш маршрут з’явиться тут</h3>
+          <span className="result-eyebrow">{t("previewSettings")}</span>
+          <h3>{t("importRoute")}</h3>
         </div>
         <span className="segment-count">очікується GPX</span>
       </div>
@@ -22,8 +25,8 @@ export function StudioPlaceholder() {
           <div className="route-map-frame placeholder-map">
             <div className="placeholder-map-content">
               <span aria-hidden="true">⌖</span>
-              <strong>Карта маршруту</strong>
-              <p>Завантажте GPX-файл, щоб побачити маршрут і розпочати перегляд.</p>
+              <strong>{t("map2d")}</strong>
+              <p>{t("gpxSupport")}</p>
             </div>
             <div className="route-map-badge">МАРШРУТ · 2D</div>
           </div>
@@ -37,10 +40,10 @@ export function StudioPlaceholder() {
           </div>
         </div>
         <aside className="video-settings placeholder-settings" aria-label="Налаштування перегляду недоступні">
-          <div className="video-settings-heading"><span>НАЛАШТУВАННЯ ПЕРЕГЛЯДУ</span><small>Стануть доступні після імпорту</small></div>
-          <div className="settings-field"><span>НАЗВА ВІДЕО</span><div className="placeholder-input" /></div>
-          <div className="settings-field"><span>ФОРМАТ КАДРУ</span><div className="settings-options"><button disabled>16:9</button><button disabled>9:16</button><button disabled>1:1</button></div></div>
-          <div className="settings-field"><span>ТРИВАЛІСТЬ ПЕРЕГЛЯДУ</span><div className="settings-options"><button disabled>10 с</button><button disabled>20 с</button><button disabled>30 с</button></div></div>
+          <div className="video-settings-heading"><span>{t("previewSettings")}</span><small>{t("savedLocally")}</small></div>
+          <div className="settings-field"><span>{t("videoTitle")}</span><div className="placeholder-input" /></div>
+          <div className="settings-field"><span>{t("aspect")}</span><div className="settings-options"><button disabled>16:9</button><button disabled>9:16</button><button disabled>1:1</button></div></div>
+          <div className="settings-field"><span>{t("duration")}</span><div className="settings-options"><button disabled>10 с</button><button disabled>20 с</button><button disabled>30 с</button></div></div>
         </aside>
       </div>
       <div className="metrics-grid">

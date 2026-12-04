@@ -10,6 +10,7 @@ import {
   type RouteTimeline,
 } from "@/lib/animation/route-timeline";
 import type { CameraMode, VideoAspectRatio } from "@/lib/video/settings";
+import { usePreferences } from "./app-preferences";
 
 export type RouteMapController = { setProgress: (progress: number) => void; getCanvas: () => HTMLCanvasElement | null };
 type RouteMapProps = {
@@ -149,6 +150,7 @@ function addRouteLayers(map: MapLibreMap, timeline: RouteTimeline, progress: num
 }
 
 function RouteMapView({ timeline, aspectRatio, cameraMode, onReady }: RouteMapProps) {
+  const { t, language } = usePreferences();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const initialThemeRef = useRef<MapTheme>("dark");
@@ -203,10 +205,10 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, onReady }: RouteMapPr
         canvasContextAttributes: { preserveDrawingBuffer: true },
         cooperativeGestures: true,
         locale: {
-          "NavigationControl.ResetBearing": "Повернути карту на північ",
-          "NavigationControl.ZoomIn": "Збільшити масштаб",
-          "NavigationControl.ZoomOut": "Зменшити масштаб",
-          "AttributionControl.ToggleAttribution": "Показати або сховати атрибуцію карти",
+          "NavigationControl.ResetBearing": language === "uk" ? "Повернути карту на північ" : "Reset north",
+          "NavigationControl.ZoomIn": language === "uk" ? "Збільшити масштаб" : "Zoom in",
+          "NavigationControl.ZoomOut": language === "uk" ? "Зменшити масштаб" : "Zoom out",
+          "AttributionControl.ToggleAttribution": language === "uk" ? "Показати або сховати атрибуцію карти" : "Show or hide map attribution",
         },
       });
       mapRef.current = map;
@@ -315,13 +317,13 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, onReady }: RouteMapPr
       map.on("error", (event) => {
         const message = event.error?.message ?? "";
         if (message) {
-          setMapError("Карта не завантажилася. Перевірте підключення до інтернету й спробуйте ще раз.");
+          setMapError(language === "uk" ? "Карта не завантажилася. Перевірте підключення до інтернету й спробуйте ще раз." : "The map could not load. Check your connection and try again.");
           setIsLoading(false);
         }
       });
     }).catch(() => {
       if (!disposed) {
-        setMapError("Не вдалося запустити мапу в цьому браузері.");
+        setMapError(language === "uk" ? "Не вдалося запустити мапу в цьому браузері." : "Could not start the map in this browser.");
         setIsLoading(false);
       }
     });
@@ -336,7 +338,7 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, onReady }: RouteMapPr
       mapRef.current = null;
       onReady(null);
     };
-  }, [timeline, onReady]);
+  }, [timeline, onReady, language]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -359,12 +361,12 @@ function RouteMapView({ timeline, aspectRatio, cameraMode, onReady }: RouteMapPr
   return (
       <div className={`route-map-frame route-aspect-${aspectRatio.replace(":", "-")}`}>
       <div className="route-map-canvas" ref={containerRef} aria-label="Карта з маршрутом" />
-      {isLoading && <div className="map-status">Завантажую карту…</div>}
+      {isLoading && <div className="map-status">{t("mapLoading")}</div>}
       {mapError && <div className="map-status map-error">{mapError}</div>}
-      <div className="route-map-badge">МАРШРУТ · 2D</div>
+      <div className="route-map-badge">{t("map2d")}</div>
       <div className="map-theme-toggle" role="group" aria-label="Тема карти">
-        <button type="button" aria-pressed={theme === "dark"} onClick={() => selectTheme("dark")}>Темна</button>
-        <button type="button" aria-pressed={theme === "light"} onClick={() => selectTheme("light")}>Світла</button>
+        <button type="button" aria-pressed={theme === "light"} onClick={() => selectTheme("light")}>{t("day")}</button>
+        <button type="button" aria-pressed={theme === "dark"} onClick={() => selectTheme("dark")}>{t("night")}</button>
       </div>
     </div>
   );

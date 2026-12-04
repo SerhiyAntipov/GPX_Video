@@ -6,6 +6,7 @@ import { GpxParseError, parseGpx } from "@/lib/gpx/parse";
 import type { ParsedActivity } from "@/lib/gpx/types";
 import { RoutePreview } from "./route-preview";
 import { StudioPlaceholder } from "./studio-placeholder";
+import { usePreferences } from "./app-preferences";
 
 function UploadGlyph() {
   return (
@@ -22,6 +23,7 @@ function formatFileSize(bytes: number) {
 }
 
 export function GpxUpload() {
+  const { t, language } = usePreferences();
   const inputRef = useRef<HTMLInputElement>(null);
   const routeResultRef = useRef<HTMLDivElement>(null);
   const parseRequest = useRef(0);
@@ -48,14 +50,14 @@ export function GpxUpload() {
     if (!candidate.name.toLowerCase().endsWith(".gpx")) {
       setFile(null);
       setActivity(null);
-      setError("Оберіть файл із розширенням .gpx.");
+      setError(t("invalidExtension"));
       return;
     }
 
     if (candidate.size === 0) {
       setFile(null);
       setActivity(null);
-      setError("Цей файл порожній. Оберіть інший GPX-файл.");
+      setError(t("emptyFile"));
       return;
     }
 
@@ -70,7 +72,7 @@ export function GpxUpload() {
     } catch (cause) {
       if (requestId === parseRequest.current) {
         setFile(null);
-        setError(cause instanceof GpxParseError ? cause.message : "Не вдалося відкрити файл. Спробуйте інший GPX.");
+        setError(cause instanceof GpxParseError ? cause.message : t("parseError"));
       }
     } finally {
       if (requestId === parseRequest.current) setIsParsing(false);
@@ -86,7 +88,7 @@ export function GpxUpload() {
     event.preventDefault();
     setIsDragging(false);
     if (event.dataTransfer.files.length !== 1) {
-      setError("Перетягніть один GPX-файл за раз.");
+      setError(t("multipleFiles"));
       return;
     }
     acceptFile(event.dataTransfer.files[0]);
@@ -116,7 +118,7 @@ export function GpxUpload() {
           className="file-input"
           type="file"
           accept=".gpx,application/gpx+xml,application/xml,text/xml"
-          aria-label="Обрати GPX-файл"
+          aria-label={t("chooseFile")}
           onChange={handleInputChange}
         />
         <div className="upload-icon"><UploadGlyph /></div>
@@ -124,30 +126,30 @@ export function GpxUpload() {
           {isParsing ? (
             <>
               <strong className="selected-file-name" title={file?.name}>{file?.name}</strong>
-              <span>Читаю GPX локально в браузері…</span>
+              <span>{t("reading")}</span>
             </>
           ) : file ? (
             <>
               <strong className="selected-file-name" title={file.name}>{file.name}</strong>
-              <span>{formatFileSize(file.size)} · маршрут оброблено</span>
+              <span>{formatFileSize(file.size)} · {t("processed")}</span>
             </>
           ) : (
             <>
-              <strong>Ваш наступний маршрут починається тут</strong>
-              <span>Підтримується формат .gpx</span>
+              <strong>{language === "uk" ? "Ваш наступний маршрут починається тут" : "Your next route starts here"}</strong>
+              <span>{t("gpxSupport")}</span>
             </>
           )}
         </div>
         {file ? (
           <button className="choose-button remove-file-button" type="button" onClick={() => inputRef.current?.click()} disabled={isParsing}>
-            Змінити файл <span aria-hidden="true">↗</span>
+            {t("changeFile")} <span aria-hidden="true">↗</span>
           </button>
         ) : (
           <button className="choose-button" type="button" onClick={() => inputRef.current?.click()} disabled={isParsing}>
-            Обрати файл <span aria-hidden="true">↗</span>
+            {t("chooseFile")} <span aria-hidden="true">↗</span>
           </button>
         )}
-        <div className="drop-hint">Перетягніть файл у цю область</div>
+        <div className="drop-hint">{t("dropFile")}</div>
       </div>
       <p className={`upload-error${error ? " is-visible" : ""}`} role="alert">{error}</p>
       {activity ? (
@@ -156,7 +158,7 @@ export function GpxUpload() {
         </div>
       ) : <StudioPlaceholder />}
       {file && activity && (
-        <button className="reset-project-button" type="button" onClick={clearFile}>Завантажити інший маршрут</button>
+        <button className="reset-project-button" type="button" onClick={clearFile}>{t("reset")}</button>
       )}
     </>
   );
