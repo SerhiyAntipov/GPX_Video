@@ -161,6 +161,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
         source,
         durationSeconds: totalExportDurationSeconds,
         aspectRatio: settings.aspectRatio,
+        resolution: settings.resolution,
         title: settings.title.trim() || track.name || track.sourceFileName,
         signal: abortController.signal,
         onFrame: (frameProgress) => {
@@ -217,7 +218,7 @@ export function RoutePreview({ track, metrics }: { track: TrackData; metrics: Ac
           <RouteMap timeline={timeline} aspectRatio={settings.aspectRatio} cameraMode={settings.cameraMode} onReady={handleMapReady} />
           <div className="export-panel" aria-label="Експорт відео">
             <div className="export-copy">
-              <strong>Локальний експорт · 30 кадрів/с · +{VIDEO_END_HOLD_SECONDS} с фіналу</strong>
+              <strong>Локальний експорт · {settings.resolution} · 30 кадрів/с · +{VIDEO_END_HOLD_SECONDS} с фіналу</strong>
               <span>{exportStatus.kind === "recording" ? `Запис відео · ${Math.round(exportStatus.progress * 100)}%` : "Карта, маршрут і синхронізовані показники"}</span>
             </div>
             {exportStatus.kind === "recording" ? (

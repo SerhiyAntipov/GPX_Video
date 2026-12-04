@@ -1,14 +1,27 @@
+import type { VideoResolution } from "./settings";
+
 export type BrowserVideoFormat = "video/mp4" | "video/webm";
 
 export type BrowserVideoOptions = {
   source: HTMLCanvasElement;
   durationSeconds: number;
   aspectRatio: "16:9" | "9:16" | "1:1";
+  resolution: VideoResolution;
   title: string;
   onFrame: (progress: number) => { distanceLabel: string; elapsedLabel: string };
   onProgress: (progress: number) => void;
   signal: AbortSignal;
 };
+
+export function getVideoCanvasSize(
+  aspectRatio: BrowserVideoOptions["aspectRatio"],
+  resolution: VideoResolution,
+): [number, number] {
+  if (resolution === "1080p") {
+    return aspectRatio === "9:16" ? [1080, 1920] : aspectRatio === "1:1" ? [1080, 1080] : [1920, 1080];
+  }
+  return aspectRatio === "9:16" ? [720, 1280] : aspectRatio === "1:1" ? [720, 720] : [1280, 720];
+}
 
 function selectFormat(): BrowserVideoFormat {
   if (typeof MediaRecorder === "undefined") throw new Error("Цей браузер не підтримує запис відео.");
@@ -81,9 +94,7 @@ export async function recordBrowserVideo(options: BrowserVideoOptions) {
   if (typeof options.source.captureStream !== "function") throw new Error("Цей браузер не вміє передавати карту до запису відео.");
   if (!options.source.width || !options.source.height) throw new Error("Карта ще не готова до експорту.");
 
-  const sizes = options.aspectRatio === "9:16"
-    ? [720, 1280]
-    : options.aspectRatio === "1:1" ? [900, 900] : [1280, 720];
+  const sizes = getVideoCanvasSize(options.aspectRatio, options.resolution);
   const canvas = document.createElement("canvas");
   canvas.width = sizes[0];
   canvas.height = sizes[1];
@@ -94,7 +105,7 @@ export async function recordBrowserVideo(options: BrowserVideoOptions) {
   const mimeType = format === "video/mp4" && MediaRecorder.isTypeSupported("video/mp4;codecs=avc1.42E01E")
     ? "video/mp4;codecs=avc1.42E01E"
     : format;
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5_000_000 });
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: options.resolution === "1080p" ? 8_000_000 : 5_000_000 });
   const chunks: BlobPart[] = [];
 
   return new Promise<{ blob: Blob; format: BrowserVideoFormat }>((resolve, reject) => {

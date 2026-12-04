@@ -4,7 +4,7 @@
 
 The first local export path uses the browser's `MediaRecorder` API. MapLibre renders the existing OpenFreeMap street map and animated route in its browser canvas. A separate 30 FPS canvas copies that map frame and draws a title, OpenFreeMap/OpenStreetMap attribution, travelled distance, video time, and a progress strip. The output canvas is captured and encoded by `MediaRecorder`; the resulting Blob is downloaded locally. GPX data is not sent to an encoding service.
 
-The output canvas is 1280×720 for 16:9, 720×1280 for 9:16, and 900×900 for 1:1. The route runs for the configured 10, 20, or 30 seconds, followed by a two-second hold on the finish point so the final location and metrics can be read. The render runs in real time for that total duration. Progress reflects elapsed recording time. The user can cancel and receive a browser error when recording or canvas capture is unavailable.
+The output canvas is 1920×1080 for 1080p 16:9, 1080×1920 for 1080p 9:16, and 1080×1080 for 1080p 1:1. The optional 720p mode uses 1280×720, 720×1280, or 720×720. The route runs for the configured 10, 20, or 30 seconds, followed by a two-second hold on the finish point so the final location and metrics can be read. The render runs in real time for that total duration. Progress reflects elapsed recording time. The user can cancel and receive a browser error when recording or canvas capture is unavailable.
 
 ## Container selection
 

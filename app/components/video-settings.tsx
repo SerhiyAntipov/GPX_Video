@@ -1,7 +1,7 @@
 "use client";
 
 import type { ActivityMetrics } from "@/lib/gpx/types";
-import { CAMERA_MODES, METRIC_KEYS, VIDEO_ASPECT_RATIOS, VIDEO_DURATIONS, type CameraMode, type MetricKey, type VideoSettings } from "@/lib/video/settings";
+import { CAMERA_MODES, METRIC_KEYS, VIDEO_ASPECT_RATIOS, VIDEO_DURATIONS, VIDEO_RESOLUTIONS, type CameraMode, type MetricKey, type VideoResolution, type VideoSettings } from "@/lib/video/settings";
 
 const metricLabels: Record<MetricKey, string> = {
   distance: "Дистанція",
@@ -14,6 +14,11 @@ const metricLabels: Record<MetricKey, string> = {
 const cameraLabels: Record<CameraMode, string> = {
   follow: "Слідувати",
   overview: "Огляд",
+};
+
+const resolutionLabels: Record<VideoResolution, string> = {
+  "720p": "720p",
+  "1080p": "1080p",
 };
 
 function isMetricAvailable(key: MetricKey, metrics: ActivityMetrics) {
@@ -57,6 +62,14 @@ export function VideoSettingsPanel({ settings, metrics, onChange }: VideoSetting
         <div className="settings-options camera-options" role="radiogroup" aria-label="Режим камери">
           {CAMERA_MODES.map((mode) => (
             <button key={mode} type="button" role="radio" aria-checked={settings.cameraMode === mode} onClick={() => update({ cameraMode: mode })}>{cameraLabels[mode]}</button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="settings-field">
+        <legend>РОЗДІЛЬНА ЗДАТНІСТЬ</legend>
+        <div className="settings-options" role="radiogroup" aria-label="Роздільна здатність відео">
+          {VIDEO_RESOLUTIONS.map((resolution) => (
+            <button key={resolution} type="button" role="radio" aria-checked={settings.resolution === resolution} onClick={() => update({ resolution })}>{resolutionLabels[resolution]}</button>
           ))}
         </div>
       </fieldset>
